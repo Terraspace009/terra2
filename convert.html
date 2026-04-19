@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERRA CONVERT</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#04040a;
+  --bg2:#07070f;
+  --bg3:#0c0c18;
+  --line:#111122;
+  --acc:#8af;
+  --acc2:#adf;
+  --txt:#ccc;
+  --dim:#444;
+  --red:#f44;
+  --green:#4f8;
+}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:'Space Mono',monospace;
+  min-height:100vh;display:flex;flex-direction:column;
+  overflow-x:hidden;
+}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;border-bottom:1px solid var(--line);
+  background:var(--bg2);flex-shrink:0;
+}
+#logo{font-size:13px;font-weight:700;letter-spacing:5px;color:#fff;}
+#logo span{color:var(--acc);font-size:10px;letter-spacing:2px;margin-left:6px;vertical-align:2px;}
+#tagline{font-size:9px;letter-spacing:2px;color:var(--dim);}
+
+/* ── MAIN ── */
+main{flex:1;padding:32px 28px;max-width:900px;width:100%;margin:0 auto;}
+
+/* ── DROP ZONE ── */
+#dropzone{
+  border:1px solid var(--line);border-radius:4px;
+  padding:48px 24px;text-align:center;
+  cursor:pointer;transition:border-color .2s,background .2s;
+  background:var(--bg2);position:relative;
+  margin-bottom:28px;
+}
+#dropzone:hover,#dropzone.over{
+  border-color:var(--acc);background:rgba(136,170,255,0.04);
+}
+#dz-icon{
+  font-size:32px;opacity:0.2;margin-bottom:16px;
+  display:block;letter-spacing:0;
+}
+#dz-title{font-size:11px;letter-spacing:3px;color:#888;margin-bottom:8px;}
+#dz-sub{font-size:9px;letter-spacing:1.5px;color:var(--dim);line-height:2;}
+#file-in{display:none;}
+
+/* ── FILE INFO CARD ── */
+#file-card{
+  display:none;border:1px solid var(--line);border-radius:4px;
+  background:var(--bg2);padding:18px 22px;margin-bottom:28px;
+}
+#file-card.show{display:block;}
+#fc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+#fc-name{font-size:11px;color:#fff;font-weight:700;letter-spacing:1px;word-break:break-all;}
+#fc-clear{
+  background:none;border:1px solid var(--line);border-radius:2px;
+  color:var(--dim);font-family:'Space Mono',monospace;
+  font-size:9px;letter-spacing:1px;padding:3px 9px;cursor:pointer;
+  flex-shrink:0;margin-left:12px;transition:color .12s,border-color .12s;
+}
+#fc-clear:hover{color:var(--red);border-color:var(--red);}
+#fc-meta{font-size:9px;color:var(--dim);letter-spacing:1px;}
+
+/* ── CONVERT OPTIONS ── */
+#options-title{
+  font-size:9px;letter-spacing:3px;color:var(--dim);
+  margin-bottom:14px;text-transform:uppercase;
+}
+#options-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:10px;margin-bottom:28px;
+}
+.opt-btn{
+  padding:14px 10px;background:var(--bg2);
+  border:1px solid var(--line);border-radius:3px;
+  color:var(--dim);font-family:'Space Mono',monospace;
+  font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;transition:all .12s;text-align:center;
+  line-height:1.8;
+}
+.opt-btn:hover{color:var(--acc);border-color:var(--acc);background:rgba(136,170,255,0.04);}
+.opt-btn.selected{color:#fff;border-color:var(--acc);background:rgba(136,170,255,0.08);}
+.opt-label{display:block;font-size:8px;color:var(--dim);margin-top:3px;}
+.opt-btn.selected .opt-label{color:var(--acc);}
+
+/* ── IMAGE RESIZE OPTIONS ── */
+#img-opts{display:none;margin-bottom:20px;}
+#img-opts.show{display:block;}
+#img-opts-inner{
+  border:1px solid var(--line);border-radius:3px;
+  background:var(--bg2);padding:16px 20px;
+}
+.io-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px;}
+.io-row:last-child{margin-bottom:0;}
+.io-label{font-size:9px;letter-spacing:2px;color:#888;min-width:70px;}
+.io-input{
+  background:var(--bg3);border:1px solid var(--line);border-radius:2px;
+  color:#fff;font-family:'Space Mono',monospace;font-size:10px;
+  padding:5px 10px;width:90px;outline:none;
+}
+.io-input:focus{border-color:var(--acc);}
+.io-select{
+  background:var(--bg3);border:1px solid var(--line);border-radius:2px;
+  color:#fff;font-family:'Space Mono',monospace;font-size:9px;
+  padding:5px 10px;outline:none;cursor:pointer;
+}
+.io-check{accent-color:var(--acc);width:14px;height:14px;cursor:pointer;}
+.io-check-label{font-size:9px;color:#888;cursor:pointer;}
+
+/* ── CONVERT BUTTON ── */
+#convert-btn{
+  display:none;width:100%;padding:14px;
+  background:rgba(136,170,255,0.1);
+  border:1px solid var(--acc);border-radius:3px;
+  color:var(--acc);font-family:'Space Mono',monospace;
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  cursor:pointer;transition:all .15s;margin-bottom:28px;
+}
+#convert-btn.show{display:block;}
+#convert-btn:hover{background:rgba(136,170,255,0.18);color:#fff;}
+#convert-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* ── PROGRESS ── */
+#progress-wrap{
+  display:none;margin-bottom:28px;
+  border:1px solid var(--line);border-radius:3px;
+  background:var(--bg2);padding:16px 20px;
+}
+#progress-wrap.show{display:block;}
+#prog-label{font-size:9px;letter-spacing:2px;color:#888;margin-bottom:10px;}
+#prog-bar-bg{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+#prog-bar{height:3px;background:var(--acc);border-radius:2px;width:0%;transition:width .3s;}
+#prog-status{font-size:9px;color:var(--dim);letter-spacing:1px;margin-top:8px;}
+
+/* ── RESULT ── */
+#result{
+  display:none;border:1px solid #1a3a1a;border-radius:3px;
+  background:rgba(64,255,128,0.04);padding:16px 22px;
+  margin-bottom:28px;
+}
+#result.show{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+#result-info{font-size:9px;color:var(--green);letter-spacing:1.5px;line-height:2;}
+#dl-btn{
+  padding:8px 18px;background:rgba(64,255,128,0.1);
+  border:1px solid var(--green);border-radius:2px;
+  color:var(--green);font-family:'Space Mono',monospace;
+  font-size:9px;letter-spacing:2px;cursor:pointer;
+  transition:all .12s;white-space:nowrap;flex-shrink:0;
+}
+#dl-btn:hover{background:rgba(64,255,128,0.2);}
+
+/* ── INFO SECTION ── */
+#info{
+  border-top:1px solid var(--line);padding:24px 0 0;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+}
+.info-block{}
+.info-block h3{font-size:9px;letter-spacing:3px;color:var(--dim);margin-bottom:10px;}
+.info-block p{font-size:9px;color:#444;letter-spacing:1px;line-height:2.2;}
+.info-block p span{color:#666;}
+
+/* ── LOADING OVERLAY ── */
+#ffload{
+  display:none;position:fixed;inset:0;
+  background:rgba(4,4,10,0.92);
+  align-items:center;justify-content:center;
+  flex-direction:column;gap:16px;z-index:100;
+}
+#ffload.show{display:flex;}
+#ffload-txt{font-size:10px;letter-spacing:3px;color:var(--acc);}
+#ffload-sub{font-size:9px;letter-spacing:1px;color:var(--dim);}
+.spinner{
+  width:32px;height:32px;border:2px solid var(--line);
+  border-top-color:var(--acc);border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<header>
+  <div id="logo">TERRA<span>CONVERT</span></div>
+  <div id="tagline">ALL FORMATS · IN BROWSER · PRIVATE</div>
+</header>
+
+<main>
+
+  <!-- DROP ZONE -->
+  <div id="dropzone">
+    <span id="dz-icon">&#8659;</span>
+    <div id="dz-title">DROP ANY FILE HERE</div>
+    <div id="dz-sub">
+      VIDEO &nbsp;·&nbsp; IMAGE &nbsp;·&nbsp; AUDIO<br>
+      MP4 · MOV · AVI · MKV · WEBM · GIF<br>
+      JPG · PNG · WEBP · HEIC<br>
+      MP3 · WAV · M4A · AAC · OGG
+    </div>
+    <input type="file" id="file-in">
+  </div>
+
+  <!-- FILE CARD -->
+  <div id="file-card">
+    <div id="fc-top">
+      <div id="fc-name"></div>
+      <button id="fc-clear">CLEAR</button>
+    </div>
+    <div id="fc-meta"></div>
+  </div>
+
+  <!-- OPTIONS -->
+  <div id="options-title">CONVERT TO</div>
+  <div id="options-grid"></div>
+
+  <!-- IMAGE RESIZE OPTIONS -->
+  <div id="img-opts">
+    <div id="img-opts-inner">
+      <div class="io-row">
+        <span class="io-label">WIDTH</span>
+        <input class="io-input" id="io-w" type="number" placeholder="auto">
+        <span class="io-label">HEIGHT</span>
+        <input class="io-input" id="io-h" type="number" placeholder="auto">
+        <span class="io-label" style="color:#555;font-size:8px;">px (leave blank = keep)</span>
+      </div>
+      <div class="io-row">
+        <span class="io-label">QUALITY</span>
+        <input class="io-input" id="io-q" type="number" min="1" max="100" value="90" style="width:70px;">
+        <span class="io-label" style="color:#555;font-size:8px;">1-100</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONVERT BUTTON -->
+  <button id="convert-btn">&#9654; CONVERT</button>
+
+  <!-- PROGRESS -->
+  <div id="progress-wrap">
+    <div id="prog-label">CONVERTING</div>
+    <div id="prog-bar-bg"><div id="prog-bar"></div></div>
+    <div id="prog-status">Initialising...</div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div id="result-info"></div>
+    <button id="dl-btn">&#8659; DOWNLOAD</button>
+  </div>
+
+  <!-- INFO -->
+  <div id="info">
+    <div class="info-block">
+      <h3>PRIVACY</h3>
+      <p>Your files <span>never leave your device.</span><br>All processing happens in your browser<br>using WebAssembly. No uploads.</p>
+    </div>
+    <div class="info-block">
+      <h3>FORMATS</h3>
+      <p>Video: <span>MP4 MOV AVI MKV WEBM GIF</span><br>Image: <span>JPG PNG WEBP GIF BMP</span><br>Audio: <span>MP3 WAV AAC OGG M4A</span></p>
+    </div>
+    <div class="info-block">
+      <h3>ABOUT</h3>
+      <p>Powered by <span>FFmpeg.wasm</span>.<br>First conversion loads ~25MB.<br>Subsequent conversions are instant.</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- FFMPEG LOADING OVERLAY -->
+<div id="ffload">
+  <div class="spinner"></div>
+  <div id="ffload-txt">LOADING ENGINE</div>
+  <div id="ffload-sub">downloading ffmpeg.wasm (~25mb) · once only</div>
+</div>
+
+<script>
+/* ── STATE ── */
+var fileObj=null, fileType=null, selectedFmt=null;
+var ffmpegReady=false, ffmpegLoading=false, ffmpeg=null;
+var outputBlob=null, outputName=null;
+
+/* ── ELEMENTS ── */
+var dz=document.getElementById('dropzone');
+var fileIn=document.getElementById('file-in');
+var fileCard=document.getElementById('file-card');
+var fcName=document.getElementById('fc-name');
+var fcMeta=document.getElementById('fc-meta');
+var fcClear=document.getElementById('fc-clear');
+var optGrid=document.getElementById('options-grid');
+var optTitle=document.getElementById('options-title');
+var imgOpts=document.getElementById('img-opts');
+var convertBtn=document.getElementById('convert-btn');
+var progWrap=document.getElementById('progress-wrap');
+var progBar=document.getElementById('prog-bar');
+var progStatus=document.getElementById('prog-status');
+var resultDiv=document.getElementById('result');
+var resultInfo=document.getElementById('result-info');
+var dlBtn=document.getElementById('dl-btn');
+var ffload=document.getElementById('ffload');
+
+/* ── FORMAT MAPS ── */
+var VIDEO_FMTS=['mp4','mov','avi','mkv','webm','gif','mp3','wav','aac'];
+var AUDIO_FMTS=['mp3','wav','aac','ogg','m4a','flac'];
+var IMAGE_FMTS=['jpg','png','webp','gif','bmp'];
+
+var FORMAT_OPTIONS={
+  /* video input → output options */
+  video:[
+    {fmt:'mp4', label:'MP4', sub:'H.264 · universal'},
+    {fmt:'webm',label:'WEBM',sub:'VP9 · web'},
+    {fmt:'mov', label:'MOV', sub:'QuickTime · Apple'},
+    {fmt:'gif', label:'GIF', sub:'animated · loop'},
+    {fmt:'mp3', label:'MP3', sub:'audio only'},
+    {fmt:'wav', label:'WAV', sub:'lossless audio'},
+  ],
+  audio:[
+    {fmt:'mp3', label:'MP3', sub:'128kbps · universal'},
+    {fmt:'wav', label:'WAV', sub:'lossless · large'},
+    {fmt:'aac', label:'AAC', sub:'high quality · small'},
+    {fmt:'ogg', label:'OGG', sub:'open format'},
+    {fmt:'m4a', label:'M4A', sub:'Apple/iTunes'},
+    {fmt:'flac',label:'FLAC',sub:'lossless compressed'},
+  ],
+  image:[
+    {fmt:'jpg', label:'JPG', sub:'compressed · photos'},
+    {fmt:'png', label:'PNG', sub:'lossless · transparency'},
+    {fmt:'webp',label:'WEBP',sub:'modern · small'},
+    {fmt:'gif', label:'GIF', sub:'8-bit animation'},
+    {fmt:'bmp', label:'BMP', sub:'uncompressed'},
+  ]
+};
+
+/* ── DETECT FILE TYPE ── */
+function detectType(file){
+  var name=file.name.toLowerCase();
+  var mime=file.type||'';
+  if(mime.startsWith('video/')||/\.(mp4|mov|avi|mkv|webm|flv|wmv|m4v)$/.test(name)) return 'video';
+  if(mime.startsWith('audio/')||/\.(mp3|wav|aac|ogg|m4a|flac|wma)$/.test(name)) return 'audio';
+  if(mime.startsWith('image/')||/\.(jpg|jpeg|png|webp|gif|bmp|heic|tiff|tif)$/.test(name)) return 'image';
+  return null;
+}
+
+function fmtSize(bytes){
+  if(bytes<1024) return bytes+'B';
+  if(bytes<1024*1024) return (bytes/1024).toFixed(1)+'KB';
+  return (bytes/(1024*1024)).toFixed(1)+'MB';
+}
+
+/* ── LOAD FILE ── */
+function loadFile(file){
+  reset();
+  fileObj=file;
+  fileType=detectType(file);
+  if(!fileType){alert('Unsupported file type.');return;}
+
+  /* show card */
+  fcName.textContent=file.name;
+  fcMeta.textContent=fmtSize(file.size)+' · '+fileType.toUpperCase();
+  fileCard.classList.add('show');
+
+  /* build options */
+  var ext=file.name.split('.').pop().toLowerCase();
+  var opts=FORMAT_OPTIONS[fileType]||[];
+  /* filter out same format */
+  opts=opts.filter(function(o){return o.fmt!==ext;});
+
+  optTitle.style.display='block';
+  optGrid.innerHTML='';
+  opts.forEach(function(o){
+    var btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.dataset.fmt=o.fmt;
+    btn.innerHTML='<strong>→ '+o.label+'</strong><span class="opt-label">'+o.sub+'</span>';
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.opt-btn').forEach(function(b){b.classList.remove('selected');});
+      btn.classList.add('selected');
+      selectedFmt=o.fmt;
+      convertBtn.classList.add('show');
+      /* show image opts only for image → image */
+      if(fileType==='image'&&IMAGE_FMTS.indexOf(o.fmt)>=0){
+        imgOpts.classList.add('show');
+      } else {
+        imgOpts.classList.remove('show');
+      }
+      /* hide previous result */
+      resultDiv.classList.remove('show');
+      outputBlob=null;
+    });
+    optGrid.appendChild(btn);
+  });
+}
+
+/* ── RESET ── */
+function reset(){
+  fileObj=null;fileType=null;selectedFmt=null;
+  outputBlob=null;outputName=null;
+  fileCard.classList.remove('show');
+  optGrid.innerHTML='';
+  optTitle.style.display='none';
+  imgOpts.classList.remove('show');
+  convertBtn.classList.remove('show');
+  progWrap.classList.remove('show');
+  resultDiv.classList.remove('show');
+  progBar.style.width='0%';
+}
+
+/* ── LOAD FFMPEG ── */
+function ensureFFmpeg(cb){
+  if(ffmpegReady){cb();return;}
+  if(ffmpegLoading){return;}
+  ffmpegLoading=true;
+  ffload.classList.add('show');
+
+  /* load ffmpeg script */
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js';
+  s.onload=async function(){
+    try{
+      var FFmpeg=window.FFmpeg;
+      ffmpeg=FFmpeg.createFFmpeg({
+        log:false,
+        corePath:'https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js',
+        progress:function(p){
+          var pct=Math.round((p.ratio||0)*100);
+          progBar.style.width=Math.min(pct,95)+'%';
+          progStatus.textContent='Processing... '+Math.min(pct,95)+'%';
+        }
+      });
+      await ffmpeg.load();
+      ffmpegReady=true;
+      ffmpegLoading=false;
+      ffload.classList.remove('show');
+      cb();
+    } catch(e){
+      ffmpegLoading=false;
+      ffload.classList.remove('show');
+      alert('Failed to load FFmpeg: '+e.message);
+    }
+  };
+  s.onerror=function(){
+    ffmpegLoading=false;
+    ffload.classList.remove('show');
+    alert('Failed to load FFmpeg. Check your internet connection.');
+  };
+  document.head.appendChild(s);
+}
+
+/* ── BUILD FFMPEG COMMAND ── */
+function buildCmd(inFile, outFile, inExt, outFmt){
+  var cmd=['-i', inFile];
+
+  if(outFmt==='mp4'){
+    cmd=cmd.concat(['-c:v','libx264','-preset','fast','-crf','22',
+      '-profile:v','baseline','-level','3.0','-pix_fmt','yuv420p',
+      '-movflags','+faststart','-c:a','aac','-b:a','128k']);
+  } else if(outFmt==='webm'){
+    cmd=cmd.concat(['-c:v','libvpx-vp9','-b:v','0','-crf','30','-c:a','libopus']);
+  } else if(outFmt==='mov'){
+    cmd=cmd.concat(['-c:v','libx264','-preset','fast','-crf','22','-c:a','aac']);
+  } else if(outFmt==='avi'){
+    cmd=cmd.concat(['-c:v','libx264','-preset','fast','-crf','22','-c:a','mp3']);
+  } else if(outFmt==='gif'){
+    /* video to gif: palette trick for quality */
+    cmd=cmd.concat(['-vf','fps=15,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse','-loop','0']);
+  } else if(outFmt==='mp3'){
+    cmd=cmd.concat(['-vn','-c:a','libmp3lame','-b:a','192k']);
+  } else if(outFmt==='wav'){
+    cmd=cmd.concat(['-vn','-c:a','pcm_s16le']);
+  } else if(outFmt==='aac'){
+    cmd=cmd.concat(['-vn','-c:a','aac','-b:a','192k']);
+  } else if(outFmt==='ogg'){
+    cmd=cmd.concat(['-vn','-c:a','libvorbis','-q:a','6']);
+  } else if(outFmt==='m4a'){
+    cmd=cmd.concat(['-vn','-c:a','aac','-b:a','192k']);
+  } else if(outFmt==='flac'){
+    cmd=cmd.concat(['-vn','-c:a','flac']);
+  } else if(outFmt==='jpg'||outFmt==='jpeg'){
+    var w=document.getElementById('io-w').value;
+    var h=document.getElementById('io-h').value;
+    var q=document.getElementById('io-q').value||90;
+    var scale='';
+    if(w&&h) scale='scale='+w+':'+h;
+    else if(w) scale='scale='+w+':-1';
+    else if(h) scale='scale=-1:'+h;
+    if(scale) cmd=cmd.concat(['-vf',scale]);
+    cmd=cmd.concat(['-vframes','1','-q:v',Math.round((100-parseInt(q))/4+2)+'']);
+  } else if(outFmt==='png'){
+    var w=document.getElementById('io-w').value;
+    var h=document.getElementById('io-h').value;
+    var scale='';
+    if(w&&h) scale='scale='+w+':'+h;
+    else if(w) scale='scale='+w+':-1';
+    else if(h) scale='scale=-1:'+h;
+    if(scale) cmd=cmd.concat(['-vf',scale]);
+    cmd=cmd.concat(['-vframes','1']);
+  } else if(outFmt==='webp'){
+    var w=document.getElementById('io-w').value;
+    var h=document.getElementById('io-h').value;
+    var q=document.getElementById('io-q').value||90;
+    var scale='';
+    if(w&&h) scale='scale='+w+':'+h;
+    else if(w) scale='scale='+w+':-1';
+    else if(h) scale='scale=-1:'+h;
+    if(scale) cmd=cmd.concat(['-vf',scale]);
+    cmd=cmd.concat(['-vframes','1','-quality',q+'']);
+  } else if(outFmt==='bmp'){
+    cmd=cmd.concat(['-vframes','1']);
+  }
+
+  cmd.push(outFile);
+  return cmd;
+}
+
+/* ── CONVERT ── */
+async function doConvert(){
+  if(!fileObj||!selectedFmt) return;
+
+  convertBtn.disabled=true;
+  progWrap.classList.add('show');
+  resultDiv.classList.remove('show');
+  progBar.style.width='0%';
+  progStatus.textContent='Reading file...';
+
+  var inExt=fileObj.name.split('.').pop().toLowerCase();
+  var inFile='input.'+inExt;
+  var outFile='output.'+selectedFmt;
+
+  try{
+    /* write input to ffmpeg FS */
+    var buf=await fileObj.arrayBuffer();
+    ffmpeg.FS('writeFile', inFile, new Uint8Array(buf));
+    progBar.style.width='10%';
+    progStatus.textContent='Converting...';
+
+    /* build and run command */
+    var cmd=buildCmd(inFile, outFile, inExt, selectedFmt);
+    await ffmpeg.run.apply(ffmpeg, cmd);
+
+    progBar.style.width='95%';
+    progStatus.textContent='Packaging output...';
+
+    /* read output */
+    var data=ffmpeg.FS('readFile', outFile);
+    var mimeMap={
+      mp4:'video/mp4', webm:'video/webm', mov:'video/quicktime',
+      avi:'video/x-msvideo', gif:'image/gif',
+      mp3:'audio/mpeg', wav:'audio/wav', aac:'audio/aac',
+      ogg:'audio/ogg', m4a:'audio/mp4', flac:'audio/flac',
+      jpg:'image/jpeg', png:'image/png', webp:'image/webp',
+      bmp:'image/bmp'
+    };
+    var outMime=mimeMap[selectedFmt]||'application/octet-stream';
+    outputBlob=new Blob([data.buffer],{type:outMime});
+    outputName=fileObj.name.replace(/\.[^.]+$/,'')+'.'+selectedFmt;
+
+    /* cleanup fs */
+    try{ffmpeg.FS('unlink',inFile);}catch(e){}
+    try{ffmpeg.FS('unlink',outFile);}catch(e){}
+
+    progBar.style.width='100%';
+    progStatus.textContent='Done.';
+
+    /* show result */
+    resultInfo.innerHTML=
+      '<strong style="color:#fff">'+outputName+'</strong><br>'+
+      fmtSize(outputBlob.size)+' · '+selectedFmt.toUpperCase()+' · ready to download';
+    resultDiv.classList.add('show');
+    convertBtn.disabled=false;
+
+  } catch(err){
+    console.error('Conversion error:',err);
+    progStatus.textContent='Error: '+err.message;
+    progBar.style.width='0%';
+    convertBtn.disabled=false;
+    alert('Conversion failed: '+err.message+'\n\nThis format combination may not be supported.');
+  }
+}
+
+/* ── DOWNLOAD ── */
+dlBtn.addEventListener('click',function(){
+  if(!outputBlob) return;
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(outputBlob);
+  a.download=outputName;
+  a.click();
+});
+
+/* ── CONVERT BUTTON ── */
+convertBtn.addEventListener('click',function(){
+  ensureFFmpeg(function(){doConvert();});
+});
+
+/* ── DROP EVENTS ── */
+dz.addEventListener('click',function(){fileIn.click();});
+fileIn.addEventListener('change',function(e){
+  if(e.target.files[0]) loadFile(e.target.files[0]);
+  fileIn.value='';
+});
+dz.addEventListener('dragover',function(e){
+  e.preventDefault();dz.classList.add('over');
+});
+dz.addEventListener('dragleave',function(){dz.classList.remove('over');});
+dz.addEventListener('drop',function(e){
+  e.preventDefault();dz.classList.remove('over');
+  var f=e.dataTransfer.files[0];
+  if(f) loadFile(f);
+});
+fcClear.addEventListener('click',function(){
+  reset();fileIn.value='';
+});
+
+/* init */
+optTitle.style.display='none';
+</script>
+</body>
+</html>
